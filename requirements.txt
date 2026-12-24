@@ -1,0 +1,22 @@
+# Install PyTorch and matching PyG native extensions separately; see documentation/INSTALLATION.md.
+lmdb==1.7.3
+scikit-learn==1.5.2
+tensorboard==2.17.1
+pandas==2.2.3
+numpy==1.26.4
+scipy
+pillow
+rdkit
+networkx
+communities==3.0.0
+matplotlib==3.9.2
+einops
+pyyaml
+torch-geometric==2.6.1
+e3nn==0.5.7
+pyarrow
+fastparquet
+ase
+timm==1.0.15
+tqdm
+safetensors>=0.4.5

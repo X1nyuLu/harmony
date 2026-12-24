@@ -1,0 +1,5 @@
+[
+  {"smiles": "N#S(F)(F)F", "reason": "ETKDG failed including random-coordinate rescue"},
+  {"smiles": "O=C(O)c1ccc(C(=O)O)c2c(C(=O)O)ccc(C(=O)O)c12", "reason": "ETKDG failed including random-coordinate rescue"},
+  {"smiles": "[N]=[O+]C(=O)CC(O)(CC(=O)[O+]=[N])C(=O)[O+]=[N]", "reason": "xTB optimization failed: ANC generation failed, not enough modes; chemical identity requires audit"}
+]

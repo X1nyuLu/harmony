@@ -1,0 +1,61 @@
+# config.yaml
+
+# for qm9s with one GPU
+defaults:
+  epoch: 300
+  batch_size: 128
+  lr: 5e-4 # 1e-3 for equiformerV1 and 5e-4 for equiformerV2
+  lr_sched: 'cosine'
+  min_lr: 1e-5
+  warmup_lr: 1e-5
+  warmup_epochs: 0
+
+# same with defaults
+base:
+  epoch: 300 # 300 for qm9s but 200 for qme14s
+  batch_size: 128
+  lr: 5e-4
+  lr_sched: 'cosine'
+  min_lr: 1e-5
+  warmup_lr: 1e-5
+  warmup_epochs: 0
+
+
+diffusion:
+  epoch: 1000
+  batch_size: 64
+  lr: 5e-4
+  lr_sched: 'cosine'
+  min_lr: 1e-5
+  warmup_lr: 1e-6
+  warmup_epochs: 0
+
+
+spec2spec:
+  batch_size: 128
+  epoch: 1000
+  lr: 1e-4
+  lr_sched: 'cosine'
+  min_lr: 0.0
+  warmup_lr: 0.0
+  warmup_epochs: 5
+
+regression:
+  batch_size: 64
+  epoch: 150
+  lr: 1e-4
+  lr_sched: 'cosine'
+  min_lr: 1e-6
+  warmup_lr: 1e-6
+  warmup_epochs: 0
+
+# Keep the production QMe14S schedule; reduce global batch for larger peptides.
+# Two-rank DDP uses 8 molecules per GPU. No gradient accumulation by default.
+peptide_stage_a:
+  epoch: 200
+  batch_size: 16
+  lr: 5e-4
+  lr_sched: 'cosine'
+  min_lr: 1e-5
+  warmup_lr: 1e-5
+  warmup_epochs: 0

@@ -1,0 +1,40 @@
+HARMONY third-party attribution
+===============================
+
+The MIT license in LICENSE applies to original HARMONY contributions. It does
+not replace upstream notices or grant rights to separately distributed data,
+weights, software dependencies or third-party assets.
+
+Upstream implementations and references
+--------------------------------------
+- e3nn: models/equiformerV3_modules/wigner.py references the e3nn Wigner
+  implementation. Upstream MIT text is preserved in licenses/e3nn-MIT.txt.
+  https://github.com/e3nn/e3nn
+- EquiformerV2: SO(3)/SO(2) grid and attention utilities follow this model family.
+  Its upstream MIT text is preserved in licenses/EquiformerV2-MIT.txt.
+  https://github.com/atomicarchitects/equiformer_v2
+- DetaNet-MD: md/DetaNetCalculator.py is adapted from this implementation;
+  md/upstream_detanet.py records the pinned upstream checkpoint revision.
+  Upstream MIT text is preserved in licenses/DetaNet-MD-MIT.txt.
+  https://github.com/WeiHuQLU/DetaNet-MD
+- Vib2Mol-v1 is a separate Apache-2.0 codebase. Source-only HARMONY exports do
+  not vendor it; MCP distributions that include it preserve its LICENSE.
+- Other external predictor architectures and their citations are documented
+  in models/external_baselines.py and the corresponding experiment guides.
+
+Remaining provenance review before public release
+------------------------------------------------
+- Confirm exact source revisions and file-level attribution for the Equiformer
+  utility family, DetaNet/SpecGNN implementations and any adapted helpers.
+  The references to fairchem in envelope.py and Llama in layer_norm.py require
+  provenance review; a mathematical reference alone is not proof of copied code
+  or of redistribution rights. This notice does not relicense such code.
+- The copied CP2K 2024.2 data files in scripts/harmospec/assets/cp2k_2024.2/
+  retain their upstream terms and are omitted from the source exporter pending
+  a complete redistribution notice. Obtain the original CP2K distribution for
+  optional historical CP2K comparisons.
+- Historical archives are excluded from the source exporter. Making the existing
+  Git history public additionally requires reviewing that history and its assets.
+
+The release audit checks source files for a limited set of credential patterns
+and packaging errors. It is not a completed provenance or license audit.

@@ -1,0 +1,9 @@
+# Linux x86_64, Python 3.12, PyTorch 2.8 / CUDA 12.9.
+# Other platforms must select matching wheels; do not reuse this file blindly.
+--find-links https://data.pyg.org/whl/torch-2.8.0+cu129.html
+--only-binary=:all:
+pyg-lib==0.4.0
+torch-cluster==1.6.3
+torch-scatter==2.1.2
+torch-sparse==0.6.18
+torch-spline-conv==1.2.2

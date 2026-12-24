@@ -1,0 +1,3 @@
+# Optional MD runtime; install after the core environment and check compatibility.
+h5py
+schnetpack

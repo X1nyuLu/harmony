@@ -1,0 +1,14 @@
+cff-version: 1.2.0
+message: "Please cite the HARMONY code and the accompanying manuscript."
+type: software
+title: "HARMONY: molecular infrared and Raman spectrum prediction"
+authors:
+  - family-names: Lu
+    given-names: Xinyu
+license: MIT
+keywords:
+  - vibrational spectroscopy
+  - infrared
+  - Raman
+  - equivariant neural networks
+  - molecular structure elucidation

@@ -1,0 +1,27 @@
+{
+  "schema": "harmony-mcp-deployment-v1",
+  "base_dir": "..",
+  "metadata_dir": "../harmony-hf/metadata",
+  "output_dir": "results/harmony_mcp",
+  "device": "cuda:0",
+  "sg_window": 14,
+  "sg_order": 3,
+  "vib2mol": {
+    "repo": "../vib2mol-v1",
+    "python": ".venv-vib2mol-v1/bin/python",
+    "default_generator": "best",
+    "checkpoints": {
+      "best": "checkpoints/sdbs/ir-raman-kekule_smiles-formula/vib2mol_matching_shared_mask/2026-10-02-04-52-530e83/epoch590_acc76.pth",
+      "final": "checkpoints/sdbs/ir-raman-kekule_smiles-formula/vib2mol_matching_shared_mask/2026-10-02-04-52-530e83/epoch999.pth"
+    }
+  },
+  "checkpoints": {
+    "energy": "../harmony-hf/checkpoints/energy.safetensors",
+    "forces": "../harmony-hf/checkpoints/forces.safetensors",
+    "Hi": "../harmony-hf/checkpoints/Hi.safetensors",
+    "Hij": "../harmony-hf/checkpoints/Hij.safetensors",
+    "dedipole": "../harmony-hf/checkpoints/dedipole.safetensors",
+    "depolar": "../harmony-hf/checkpoints/depolar.safetensors",
+    "harmonet": "../harmony-hf/checkpoints/harmonet.safetensors"
+  }
+}

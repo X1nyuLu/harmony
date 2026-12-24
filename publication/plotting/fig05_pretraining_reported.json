@@ -1,0 +1,45 @@
+{
+  "schema": "figure6-pretraining-reported-v1",
+  "source": "User-provided aggregates, 2026-10-03; explicitly selected as canonical after supplying NIST test terminal output",
+  "metric": "reported Top-1 (%)",
+  "reranking": "Vib2Mol matching",
+  "generation_formula_filtering": true,
+  "identity_policy": "not provided; not independently rescored",
+  "checkpoint_paths": null,
+  "candidate_pool_hashes": null,
+  "results": [
+    {
+      "dataset": "nist",
+      "task": "retrieval",
+      "before_percent": 83.54,
+      "pseudo_percent": 89.88,
+      "records": 1215,
+      "pseudo_records": 1215
+    },
+    {
+      "dataset": "nist",
+      "task": "generation",
+      "before_percent": 55.14,
+      "pseudo_percent": 60.74,
+      "records": 1215,
+      "pseudo_records": 1215
+    },
+    {
+      "dataset": "sdbs",
+      "task": "retrieval",
+      "before_percent": 95.74,
+      "pseudo_percent": 97.52,
+      "records": null,
+      "pseudo_records": 282
+    },
+    {
+      "dataset": "sdbs",
+      "task": "generation",
+      "before_percent": 68.44,
+      "pseudo_percent": 70.92,
+      "records": null,
+      "pseudo_records": 282
+    }
+  ],
+  "cohort_note": "NIST native baseline and pseudo results use the original 1,215-record test set; reported rounded values are retained."
+}

@@ -1,0 +1,23 @@
+{
+  "nist_ir": {
+    "top1": 0.551,
+    "records": 1198,
+    "input_modality": "ir",
+    "source": "user-reported summary, 2026-09-25",
+    "candidate_sha256": null
+  },
+  "sdbs_ir": {
+    "top1": 0.6028,
+    "records": 282,
+    "input_modality": "ir",
+    "source": "user-reported summary, 2026-09-25",
+    "candidate_sha256": null
+  },
+  "sdbs_raman": {
+    "top1": 0.6028,
+    "records": 282,
+    "input_modality": "raman",
+    "source": "user-reported summary, 2026-09-25",
+    "candidate_sha256": null
+  }
+}

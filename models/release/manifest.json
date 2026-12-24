@@ -1,0 +1,126 @@
+{
+  "schema": "harmony-forward-v1",
+  "format": "safetensors",
+  "parameters": 257120637,
+  "grid": {
+    "min_cm1": 400,
+    "max_cm1": 4000,
+    "points": 1024
+  },
+  "modalities": [
+    "ir",
+    "raman"
+  ],
+  "protocol": {
+    "seed": 624,
+    "frequency_scale": 0.965,
+    "ir_fwhm_cm1": 20,
+    "raman_fwhm_cm1": 12,
+    "raman_wavelength_nm": 532,
+    "temperature_K": 298,
+    "sg_window": 14,
+    "sg_order": 3,
+    "sg_applications": 1
+  },
+  "files": [
+    {
+      "path": "checkpoints/energy.safetensors",
+      "sha256": "aa5753b20f38d6dea06b009f04b55e5b55a2400895f03b10287163436f154ded",
+      "size": 168344236,
+      "source_sha256": "624a6efb3ac8fc44714a5db9c9c4efb5b1526c459b2424edd33955951bc84c56",
+      "tensors": 358,
+      "elements": 42074736,
+      "model_name": "equiformer_v3_l6_c128_d6",
+      "task": "energy",
+      "epoch": 151,
+      "training_dataset": "qme14s-sp"
+    },
+    {
+      "path": "checkpoints/forces.safetensors",
+      "sha256": "e1254bb4cbd47c1659dd46bf78d4bed606c2fe1acc68e3354bf8787d1a5e6010",
+      "size": 168344236,
+      "source_sha256": "3c76305bbf51facfed147f0089aee7e8578a243368c4c47dfd21eca8bff8f472",
+      "tensors": 358,
+      "elements": 42074736,
+      "model_name": "equiformer_v3_l6_c128_d6",
+      "task": "forces",
+      "epoch": 185,
+      "training_dataset": "qme14s-sp"
+    },
+    {
+      "path": "checkpoints/Hi.safetensors",
+      "sha256": "0f3159741e9932c500de698f1ec390cf6f3b310e40b32033efd9943f688a6ff1",
+      "size": 168344180,
+      "source_sha256": "39172dc4de61faa38e6e10e91c6f5b58646a792f0571a6e51f3bbde760edc346",
+      "tensors": 358,
+      "elements": 42074736,
+      "model_name": "equiformer_v3_l6_c128_d6",
+      "task": "Hi",
+      "epoch": 199,
+      "training_dataset": "qme14s-opt"
+    },
+    {
+      "path": "checkpoints/Hij.safetensors",
+      "sha256": "1616a396c386fa4321f505cb9a52c6456b28f8a5148dca16ecc95447e9ff9d0e",
+      "size": 182888988,
+      "source_sha256": "d441d450c28fda8338baed9300ed0e3dcc939a279dee56161bed60610bb9ec17",
+      "tensors": 374,
+      "elements": 45710470,
+      "model_name": "equiformer_v3_l6_c128_d6",
+      "task": "Hij",
+      "epoch": 198,
+      "training_dataset": "qme14s-opt"
+    },
+    {
+      "path": "checkpoints/dedipole.safetensors",
+      "sha256": "a8e91de979b0b1d25010bb3d13fce01892ff56a7d55265394156b206dd648beb",
+      "size": 168344268,
+      "source_sha256": "79cae9307a6d7860a0592c184a2dd1dc65eb892d46c4f475144ec0956a6f8394",
+      "tensors": 358,
+      "elements": 42074736,
+      "model_name": "equiformer_v3_l6_c128_d6",
+      "task": "dedipole",
+      "epoch": 197,
+      "training_dataset": "qme14s-opt"
+    },
+    {
+      "path": "checkpoints/depolar.safetensors",
+      "sha256": "a1ca53639ef94c7d95866f83b43c5715fb5eea9f0f0ea4121a474043661827d3",
+      "size": 168345152,
+      "source_sha256": "70df2e1cc0c154681ca3de34475a761394d4ca017b3c616505da681f67a3204e",
+      "tensors": 358,
+      "elements": 42074961,
+      "model_name": "equiformer_v3_l6_c128_d6",
+      "task": "depolar",
+      "epoch": 91,
+      "training_dataset": "qme14s-opt"
+    },
+    {
+      "path": "checkpoints/harmonet.safetensors",
+      "sha256": "6ec9dcddda3bd35019a87bb16bd5631d5395f9df0e2bff2ca16f3597d231b0f1",
+      "size": 9123618,
+      "source_sha256": "5c30b4231ee8ab8bba2831b81ac27a9f09b3d5121479228a779e8247fc1f0265",
+      "tensors": 200,
+      "elements": 2275871,
+      "model_name": "harmonet_graph_crossattn_all_heavy_nodes_seam",
+      "task": "exp_ir-exp_raman",
+      "epoch": 99,
+      "training_dataset": "harmospec-v3-eqv3-fullml-direct-force"
+    },
+    {
+      "path": "metadata/metadata_schema.json",
+      "sha256": "6f5f25fa3006a04d802d8e10e5606655324dc8310522b7bac6b985298e6b71dd",
+      "size": 665
+    },
+    {
+      "path": "metadata/metadata_train_stats.json",
+      "sha256": "d3c30e784228c99aa81155294649b1fc116f06b4a7668fabf4d98304d535db9e",
+      "size": 274
+    },
+    {
+      "path": "metadata/metadata_vocab.json",
+      "sha256": "df0db3a75f39d1bc1a0002bd94840f007eb7df8386a31a839909c2a516d32404",
+      "size": 745
+    }
+  ]
+}

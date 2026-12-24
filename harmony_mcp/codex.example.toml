@@ -1,0 +1,7 @@
+# Replace /path/to/harmony with your checkout path.
+[mcp_servers.harmony]
+command = "/path/to/harmony/.venv/bin/python"
+args = ["/path/to/harmony/harmony_mcp/launch.py"]
+[mcp_servers.harmony.env]
+HARMONY_TOOL_SETTING = "forward"
+HARMONY_DEVICE = "cpu"
