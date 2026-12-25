@@ -20,7 +20,7 @@ python scripts/maintenance/verify_models.py \
   --repo-id "$HARMONY_HF_REPO" --revision "$HARMONY_HF_REVISION"
 ```
 
-The verifier reads the checksum list from the source checkout. It detects unresolved Git LFS pointers and mismatched files. Inference uses local files and performs no download.
+The default download selects inference assets. Add `--with-test` to the verifier command to also fetch and verify the two test files when you have access. The verifier reads the checksum list from the source checkout. It detects unresolved Git LFS pointers and mismatched files. Inference uses local files and performs no download.
 
 | Component | Files | How they are used |
 | --- | --- | --- |
@@ -56,9 +56,23 @@ The [ethanol example](../examples/ethanol.json) supplies a shared condition for 
 - To compare several conditions, supply an array of objects under either modality. Each produces its own output column. The CLI's `--list-metadata` option previews conditions without loading a model.
 - The default prediction makes no assumption about missing conditions. The optional `--common-metadata` mode instead enumerates frequent training conditions, which requires a separate `--metadata-dataset-dir` with `train.lmdb` and its matching metadata.
 
+## Fixed HarmoSpec test split
+
+The companion model checkout stores `test/records.jsonl` and `test/spectra.npz` under Git LFS. They contain the molecular graphs' SMILES, measurement conditions, precomputed harmonic inputs, measured targets and masks. Review the model checkout's data notice before sharing these files. The [test manifest](../models/release/harmospec_test.json) pins the file sizes and SHA-256 hashes independently of the ten inference files.
+
+```bash
+python scripts/maintenance/verify_models.py --with-test
+python -m scripts.evaluation.harmospec_test
+python -m scripts.evaluation.check_harmospec_scores results/harmospec-test
+```
+
+The evaluation command alone needs only `checkpoints/harmonet.safetensors`, three metadata files and both test files. Use `--model-dir` or `HARMONY_MODEL_DIR` to select a different model directory. It builds a temporary LMDB, calls the same prediction and scoring functions as `regression_eval.py`, and checks the complete record order, 3,343 IR and 252 Raman scores, 1,921 molecules and 18 condition groups. Each mean must be within 0.00001 of the CPU reference and round to the reported three decimals. A new output directory is required for each run.
+
+To use the original CLI with a persistent copy, run `python -m scripts.evaluation.harmospec_test --export-lmdb .` in the source checkout. This creates the dataset directory below only if it does not already exist. The exported LMDB retains the original records and may have a different binary hash because database page layout varies by platform.
+
 ## Training and evaluation assets
 
-Training and test sets are separate from the model repository. [HarmoSpec preparation](../scripts/harmospec/README.md) describes processing independently obtained inputs. The source contains small evaluation panel manifests and published aggregate values. Neither checkout includes measured spectral arrays, answer keys, agent session transcripts or training splits.
+Training and validation splits must be prepared separately. [HarmoSpec preparation](../scripts/harmospec/README.md) describes processing independently obtained inputs. The source contains small evaluation panel manifests and published aggregate values. The source checkout contains no measured spectra. The companion test split is for the forward benchmark. Neither checkout includes inverse answer keys or agent transcripts.
 
 | Workflow | Required files |
 | --- | --- |

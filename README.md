@@ -2,7 +2,7 @@
 
 **Predict infrared and Raman spectra from a molecular structure.** Give HARMONY a SMILES string and, when known, the sample conditions. It returns two normalized spectra on a common grid of 1,024 wavenumbers from 400 to 4,000 cm⁻¹, along with the optimized geometry and intermediate harmonic spectra.
 
-[Installation](documentation/INSTALLATION.md) · [Model files](documentation/DATA_AND_MODELS.md) · [Training](#training-and-evaluation) · [MCP tools](harmony_mcp/README.md) · [Inverse integration](documentation/INVERSE.md) · [Citation](#citation)
+[Installation](documentation/INSTALLATION.md) · [Model files](documentation/DATA_AND_MODELS.md) · [Test split](#reproduce-the-forward-benchmark) · [Training](#training-and-evaluation) · [MCP tools](harmony_mcp/README.md) · [Inverse integration](documentation/INVERSE.md) · [Citation](#citation)
 
 ![Harmonic inputs and HarmoNet predictions for neat liquid ethanol](examples/ethanol.png)
 
@@ -10,14 +10,15 @@
 
 ## Run the ethanol example
 
-Install the [scientific environment](documentation/INSTALLATION.md) and put the HARMONY forward model checkout alongside this repository. The model checkout contains seven Safetensors files and three small metadata files. No training dataset, API key or inverse model is needed for prediction.
+Install the [scientific environment](documentation/INSTALLATION.md) and put the HARMONY forward model checkout alongside this repository. The model checkout includes seven Safetensors files, three metadata files and the held-out HarmoSpec test split. No training dataset, API key or inverse model is needed for prediction.
 
 ```text
 parent/
 ├── harmony/                 # this source checkout
 └── harmony-hf/              # companion model checkout
     ├── checkpoints/
-    └── metadata/
+    ├── metadata/
+    └── test/                # only needed for the forward benchmark
 ```
 
 From `harmony/`, run these commands with the environment active.
@@ -50,7 +51,15 @@ Omitting `--metadata-json` marks conditions as unknown. To supply different cond
 2. Four more EquiformerV3 models predict the diagonal and off-diagonal Hessian blocks and the dipole and polarizability derivatives. Normal-mode analysis converts those tensors into harmonic IR and Raman spectra.
 3. HarmoNet combines the harmonic input with the heavy-atom graph and measurement metadata. The released model uses the SEAM checkpoint at epoch 99. A single Savitzky–Golay pass with a 14-point window and a cubic polynomial precedes clipping and normalization.
 
-### Reported benchmark
+### Reproduce the forward benchmark
+
+With the two checkouts above and the scientific environment activated, run
+
+```bash
+python -m scripts.evaluation.harmospec_test
+```
+
+The CPU evaluation checks the [test files](documentation/DATA_AND_MODELS.md#fixed-harmospec-test-split) and epoch-99 model, then recomputes both means from precomputed harmonic spectra. It writes two per-record tables and `summary.json` to `results/harmospec-test/`. Use `--output` with a new directory to repeat. No training data are needed. The benchmark covers Stage B accuracy only. It does not time the first stage or run inverse or peptide experiments.
 
 The HARMONY manuscript reports the following results on the scaffold-disjoint HarmoSpec test split of 1,921 molecules. Each spectrum contributes one cosine score over its valid measured region after separate normalization. The two modalities have different record counts.
 
@@ -74,7 +83,7 @@ python main.py --train --launch base \
   --batch-size 128 --lr 5e-4 --seed 624 --device cuda:0
 ```
 
-For Stage B, use harmonic inputs prepared with the same direct-force workflow as the released model.
+For Stage B training and the lower-level evaluation CLI, prepare the corresponding LMDB splits and metadata with the direct-force workflow. For test-only use, the command above reads the HF files directly.
 
 ```bash
 python main.py --train --launch regression \

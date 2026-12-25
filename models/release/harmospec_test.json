@@ -1,0 +1,31 @@
+{
+  "dataset": "harmospec-v3-eqv3-fullml-direct-force",
+  "split": "test",
+  "records": 3595,
+  "molecules": 1921,
+  "by_source_and_modality": {
+    "nist_ir": 1376,
+    "sdbs_ir": 1967,
+    "sdbs_raman": 252
+  },
+  "grid": {
+    "min_cm1": 400,
+    "max_cm1": 4000,
+    "points": 1024
+  },
+  "source_lmdb_sha256": "2a2f769a69fd9f27b8c4e5aa6d5847cddd714b0f36df53ff56550b6c58010349",
+  "schema": "harmospec-test-v1",
+  "condition_groups": 18,
+  "files": [
+    {
+      "path": "test/records.jsonl",
+      "size": 6827324,
+      "sha256": "9b1dc51774f48a70538153f25d1ce56b02824f265ee760e63b49640b8d47768f"
+    },
+    {
+      "path": "test/spectra.npz",
+      "size": 22995263,
+      "sha256": "be48257ef16c04086b4bbe025debffac80cd71a032ba32b6f55a79194450c3af"
+    }
+  ]
+}

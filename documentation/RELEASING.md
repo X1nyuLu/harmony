@@ -41,6 +41,9 @@ source-packaging check, not a general secret scanner or a scientific validation.
   Run `git lfs fsck` in that checkout. Confirm weight redistribution terms and
   add the final public cross-links once both repository names are assigned.
   The forward release excludes training data and inverse weights.
+  The companion model checkout also contains processed test spectra. Verify
+  with `--with-test` and confirm the applicable data permissions before sharing
+  files or repository history that contains the split.
 - Test installation and a small prediction in a fresh environment using the
   distributed assets. Local source tests do not establish a clean installation.
 - If publishing the existing Git repository, review its **history** as well as
