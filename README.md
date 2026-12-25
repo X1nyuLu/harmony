@@ -1,109 +1,167 @@
-# HARMONY
+# HARMONY: an efficient and accurate deep learning framework for prediction of experimental vibrational spectra
 
-**Predict infrared and Raman spectra from a molecular structure.** Give HARMONY a SMILES string and, when known, the sample conditions. It returns two normalized spectra on a common grid of 1,024 wavenumbers from 400 to 4,000 cm⁻¹, along with the optimized geometry and intermediate harmonic spectra.
+<p align="center">
+  <a href="./documentation/DATA_AND_MODELS.md"><img src="./documentation/assets/checkpoints.svg" alt="Hugging Face checkpoints"></a>
+  <a href="./test/README.md"><img src="./documentation/assets/harmospec.svg" alt="HarmoSpec test set"></a>
+  <a href="./LICENSE"><img src="./documentation/assets/license.svg" alt="Code license: MIT"></a>
+</p>
 
-[Installation](documentation/INSTALLATION.md) · [Model files](documentation/DATA_AND_MODELS.md) · [Test split](#reproduce-the-forward-benchmark) · [Training](#training-and-evaluation) · [MCP tools](harmony_mcp/README.md) · [Inverse integration](documentation/INVERSE.md) · [Citation](#citation)
+## Overview
 
-![Harmonic inputs and HarmoNet predictions for neat liquid ethanol](examples/ethanol.png)
+**HARMONY** is a two-stage deep learning framework for predicting experimental **infrared (IR) and Raman spectra** from molecular structures.
 
-*Ethanol, SMILES `CCO`, neat liquid. Both curves in each panel are computed. The gray trace is the harmonic input and the colored trace is the predicted experimental spectrum.* [Download the plotted values](examples/ethanol.csv) · [Recreate the plot](examples/plot_ethanol.py)
+Starting from a SMILES string, we use six **EquiformerV3** models to optimize the molecular geometry and predict the tensors needed to calculate harmonic spectra. **HarmoNet** combines these spectra with the molecular graph and measurement conditions. This allows us to predict how the spectrum of the same molecule changes with sample phase or preparation.
 
-## Run the ethanol example
+<p align="center">
+  <img src="./documentation/assets/harmony.svg" alt="Two stages of HARMONY, from a molecular structure to harmonic spectra and from harmonic spectra to experimental IR and Raman predictions" width="100%">
+</p>
 
-Install the [scientific environment](documentation/INSTALLATION.md) and place the Hugging Face model checkout alongside this GitHub repository. GitHub supplies the code, [metadata](metadata/) and [HarmoSpec test split](test/README.md) through ordinary Git. Hugging Face supplies the seven Safetensors weights. No training dataset, API key or inverse model is needed for prediction.
+On the **HarmoSpec** test set of 1,921 molecules, HARMONY achieves mean cosine similarities of **0.912 for IR** and **0.910 for Raman**.
 
-```text
-parent/
-├── harmony/                 # GitHub
-│   ├── metadata/            # schema, vocabulary and training statistics
-│   └── test/                # fixed forward benchmark
-└── harmony-hf/              # Hugging Face
-    └── checkpoints/         # seven model weights
-```
+> For the inverse task, [**Vib2Mol**](https://github.com/X1nyuLu/vib2mol) generates candidate structures from vibrational spectra. We use HARMONY to [verify these candidates](documentation/INVERSE.md) against the measured spectra.
 
-From `harmony/`, run these commands with the environment active.
+## Quick start
+
+### Installation
+
+Our reference environment uses Python 3.12, PyTorch 2.8.0 and CUDA 12.9 on Linux. Run all commands from the repository root.
 
 ```bash
-python scripts/maintenance/verify_models.py
-python -m scripts.harmospec.predict_smiles \
-  --smiles CCO --molecule-id ethanol --device cpu \
-  --metadata-json examples/ethanol.json
-python examples/check_ethanol.py
+python -m pip install torch==2.8.0 --index-url https://download.pytorch.org/whl/cu129
+python -m pip install -r requirements/pyg-cu129.txt
+python -m pip install -r requirements.txt
 ```
 
-Use `--device cuda:0` on a compatible GPU. If your weights live elsewhere, set `HARMONY_MODEL_DIR` to the directory containing `checkpoints/`. The [model guide](documentation/DATA_AND_MODELS.md) covers Hub downloads and Git LFS verification.
+For CPU inference or other CUDA versions, see the [installation guide](documentation/INSTALLATION.md) for the matching PyTorch and PyG packages.
 
-Open `results/smiles_predictions/ethanol/` to inspect the output.
+### Datasets and checkpoints
 
-| File | Contents |
-| --- | --- |
-| `spectra.csv` | Wavenumber, harmonic IR and Raman, then a prediction column for each condition and modality |
-| `spectra.npz` | Raw and normalized predictions, harmonic spectra, atomic numbers and coordinates |
-| `spectra.png` | Comparison plot for each condition |
-| `optimized.xyz` | Relaxed geometry in ångströms |
-| `report.json` | Measurement conditions, convergence, mode diagnostics and model settings |
+* **GitHub** includes the [HarmoSpec test set](test/README.md) and the [metadata](metadata/) used by HarmoNet.
+* **Hugging Face** provides the [pretrained checkpoints](documentation/DATA_AND_MODELS.md) for six EquiformerV3 models and HarmoNet.
 
-Omitting `--metadata-json` marks conditions as unknown. To supply different conditions for IR and Raman, pass a JSON object with `ir` and `raman` keys. A missing matrix is different from a measured absence of matrix. Use `"unknown"` for the former and `"none"` for the latter. See [examples and vocabulary](documentation/DATA_AND_MODELS.md#measurement-conditions).
+Place the weights in `../harmony-hf/checkpoints/` or set `HARMONY_MODEL_DIR` to the directory containing `checkpoints/`.
 
-## How it works
+For [HarmoSpec evaluation](#evaluation) you only need `harmonet.safetensors` (9.1 MB). For **prediction from SMILES**, download all seven checkpoints (1.03 GB) and verify them with the following command.
 
-1. RDKit proposes conformers. Separate EquiformerV3 models predict energies and direct forces for relaxation.
-2. Four more EquiformerV3 models predict the diagonal and off-diagonal Hessian blocks and the dipole and polarizability derivatives. Normal-mode analysis converts those tensors into harmonic IR and Raman spectra.
-3. HarmoNet combines the harmonic input with the heavy-atom graph and measurement metadata. The released model uses the SEAM checkpoint at epoch 99. A single Savitzky–Golay pass with a 14-point window and a cubic polynomial precedes clipping and normalization.
+```bash
+python scripts/maintenance/verify_models.py --with-test
+```
 
-### Reproduce the forward benchmark
+### Run the ethanol example
 
-With the two checkouts above and the scientific environment activated, run
+For example, predict the IR and Raman spectra of [neat liquid ethanol](examples/ethanol.json) (`CCO`).
+
+```bash
+python -m scripts.harmospec.predict_smiles \
+    --smiles CCO \
+    --molecule-id ethanol \
+    --metadata-json examples/ethanol.json \
+    --device cpu
+```
+
+The optimized geometry, harmonic spectra and predicted spectra are saved in `results/smiles_predictions/ethanol/`. Run `python examples/check_ethanol.py` to compare your predictions with the [reference output](examples/ethanol.csv).
+
+<details>
+<summary><strong>IR and Raman spectra of ethanol</strong></summary>
+
+<p align="center">
+  <img src="./examples/ethanol.png" alt="Harmonic inputs and HarmoNet predictions for the IR and Raman spectra of neat liquid ethanol" width="100%">
+</p>
+
+The gray curves show the calculated harmonic spectra and the colored curves show the HarmoNet predictions. [Reproduce the plot](examples/plot_ethanol.py).
+
+</details>
+
+For your own molecule, change `--smiles` and `--molecule-id`. Omit `--metadata-json` if the conditions are unknown, or [specify different conditions for IR and Raman](documentation/DATA_AND_MODELS.md#measurement-conditions). Use `--device cuda:0` for GPU inference.
+
+## Evaluation
+
+We provide the harmonic inputs, experimental spectra and measurement conditions for all 3,595 test records. Run the following command on CPU to reproduce the **IR and Raman cosine similarities in Fig. 4D**.
 
 ```bash
 python -m scripts.evaluation.harmospec_test
 ```
 
-This offline CPU command checks the epoch-99 HarmoNet weight and the local [test files and metadata](documentation/DATA_AND_MODELS.md#fixed-harmospec-test-split). It evaluates Stage B on precomputed harmonic inputs and writes two per-record tables and `summary.json` to `results/harmospec-test/`. Use `--output` with a new directory to repeat. The benchmark excludes Stage A timing, inverse inference and peptide adaptation.
-
-The HARMONY manuscript reports the following results on the scaffold-disjoint HarmoSpec test split of 1,921 molecules. Each spectrum contributes one cosine score over its valid measured region after separate normalization. The two modalities have different record counts.
-
-| Modality | Spectra | Mean cosine |
-| --- | ---: | ---: |
-| Infrared | 3,343 | 0.912481 |
+| HarmoSpec test set | Spectra | Mean cosine similarity |
+| :--- | ---: | ---: |
+| IR | 3,343 | 0.912481 |
 | Raman | 252 | 0.909501 |
 
-These are reported test-set means. The bundled ethanol example checks the software and model pairing. It contains no measured spectrum. Use caution with unusual chemistries, poorly constrained conformers, mixtures and missing measurement conditions. Inspect geometry convergence and imaginary modes before interpreting a prediction. Spectral similarity alone cannot establish molecular identity.
+The script evaluates **HarmoNet** on precomputed harmonic spectra. It writes per-spectrum scores and `summary.json` to `results/harmospec-test/`. Use `--output` with a new directory for subsequent runs.
 
-## Training and evaluation
+## Training
 
-Training requires independently prepared LMDB splits. See the [dataset workflow](scripts/harmospec/README.md) and [asset contracts](documentation/DATA_AND_MODELS.md#training-and-evaluation-assets). Run from the checkout root so `config.yaml` and `datasets/` resolve correctly.
+We train HARMONY in two stages. Prepare the [training and validation splits](documentation/DATA_AND_MODELS.md#training-and-evaluation-assets) separately using the [data preparation scripts](scripts/harmospec/README.md).
 
-Train one direct Stage-A head, here the dipole derivative. The bare `--grad-props` flag selects direct prediction.
+### Stage 1. Harmonic spectrum prediction on QMe14S
 
-```bash
-python main.py --train --launch base \
-  --model equiformer_v3_l6_c128_d6 --ds qme14s-opt \
-  --task dedipole --grad-props --epoch 200 \
-  --batch-size 128 --lr 5e-4 --seed 624 --device cuda:0
-```
-
-For Stage B training and the lower-level evaluation CLI, prepare the corresponding LMDB splits and metadata with the direct-force workflow. To run only the evaluation command below, [export the bundled test split](documentation/DATA_AND_MODELS.md#fixed-harmospec-test-split) first.
+For example, train EquiformerV3 to predict dipole derivatives at optimized geometries.
 
 ```bash
-python main.py --train --launch regression \
-  --model harmonet_graph_crossattn_all_heavy_nodes_seam \
-  --ds harmospec-v3-eqv3-fullml-direct-force --task exp_ir-exp_raman \
-  --epoch 150 --batch-size 64 --lr 1e-4 --seed 624 --device cuda:0
-
-python regression_eval.py \
-  --ckpt ../harmony-hf/checkpoints/harmonet.safetensors \
-  --ds harmospec-v3-eqv3-fullml-direct-force --task exp_ir exp_raman \
-  --split test --sg-window 14 --sg-order 3 \
-  --device cuda:0 --save-dir results/harmonet-test
+python main.py --train \
+    --launch base \
+    --model equiformer_v3_l6_c128_d6 \
+    --ds qme14s-opt \
+    --task dedipole \
+    --epoch 200
 ```
 
-For a map of the research modules, including figure generation and optional molecular dynamics, see the [repository guide](documentation/REPOSITORY.md). Figure scripts need their own evaluation outputs. The [contribution guide](CONTRIBUTING.md) and [release checks](documentation/RELEASING.md) describe test coverage.
+### Stage 2. Experimental spectrum prediction on HarmoSpec
+
+Train HarmoNet jointly on IR and Raman spectra.
+
+```bash
+python main.py --train \
+    --launch regression \
+    --model harmonet_graph_crossattn_all_heavy_nodes_seam \
+    --ds harmospec-v3-eqv3-fullml-direct-force \
+    --task exp_ir-exp_raman
+```
+
+See [`config.yaml`](config.yaml) for the training hyperparameters.
+
+<details>
+<summary><strong>Repository structure</strong></summary>
+
+| Path | Description |
+| --- | --- |
+| [`models/`](models/) | EquiformerV3, HarmoNet and baseline models |
+| [`trainers/`](trainers/) | Training procedures for both stages |
+| [`scripts/harmospec/`](scripts/harmospec/) | HarmoSpec preparation and prediction from SMILES |
+| [`scripts/evaluation/`](scripts/evaluation/) | Test set evaluation and score verification |
+| [`test/`](test/) | HarmoSpec test records, spectra and masks |
+| [`metadata/`](metadata/) | Measurement vocabulary, schema and normalization statistics |
+| [`harmony_mcp/`](harmony_mcp/README.md) | MCP tools for spectrum prediction and candidate verification |
+| [`vib2mol_harmony/`](vib2mol_harmony/README.md) | Integration with Vib2Mol |
+
+See the [repository guide](documentation/REPOSITORY.md) for additional experiments. To use [`regression_eval.py`](regression_eval.py), [export the test split to LMDB](documentation/DATA_AND_MODELS.md#fixed-harmospec-test-split) first.
+
+</details>
 
 ## Citation
 
-Xinyu Lu, Bowen Li, Yi Rong, Qingling Zhou, Xingbo Tang, Menghan Li, Yuqiang Li, Guokun Liu, Tong Zhu, Bin Ren and Hao Ma. *HARMONY: an efficient and accurate deep learning framework for prediction of experimental vibrational spectra*. See [CITATION.cff](CITATION.cff) for the software citation.
+If you use HARMONY in your research, please cite our manuscript.
+
+```bibtex
+@unpublished{LuHARMONY,
+    author = {Lu, Xinyu and Li, Bowen and Rong, Yi and Zhou, Qingling and
+              Tang, Xingbo and Li, Menghan and Li, Yuqiang and Liu, Guokun and
+              Zhu, Tong and Ren, Bin and Ma, Hao},
+    title  = {{HARMONY}: an efficient and accurate deep learning framework
+              for prediction of experimental vibrational spectra},
+    note   = {Manuscript}
+}
+```
+
+## Acknowledgements
+
+This work was supported by the National Natural Science Foundation of China (Grant Nos. 22595412, 22474117, 92570205 and 92461313), the Fundamental Research Funds for the Central Universities (Grant No. 20720250080), the Chuangqi Program of the Shanghai Innovation Institute, and the Shanghai Municipal Education Commission.
 
 ## License
 
-The [MIT license](LICENSE) covers original HARMONY code. [NOTICE](NOTICE) and [third-party texts](licenses/) describe upstream components. Separate terms apply to the weights, metadata and experimental spectra. Review the [data notice](DATA_NOTICE.md) before sharing this repository or its contents.
+The [MIT license](LICENSE) covers our code. See [NOTICE](NOTICE) for third-party software and [DATA_NOTICE.md](DATA_NOTICE.md) for the terms governing model weights and experimental data.
+
+## Contact
+
+**Xinyu Lu**<br>
+[xinyulu@stu.xmu.edu.cn](mailto:xinyulu@stu.xmu.edu.cn)
