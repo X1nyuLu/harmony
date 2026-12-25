@@ -1,29 +1,33 @@
-# HARMONY: an efficient and accurate deep learning framework for prediction of experimental vibrational spectra
+<h1 align="center">
+  <img src="./documentation/assets/ethanol-ir.svg" alt="" width="18%">&nbsp;HARMONY&nbsp;<img src="./documentation/assets/ethanol-raman.svg" alt="" width="18%">
+</h1>
 
 <p align="center">
-  <a href="./documentation/DATA_AND_MODELS.md"><img src="./documentation/assets/checkpoints.svg" alt="Hugging Face checkpoints"></a>
-  <a href="./test/README.md"><img src="./documentation/assets/harmospec.svg" alt="HarmoSpec test set"></a>
-  <a href="./LICENSE"><img src="./documentation/assets/license.svg" alt="Code license: MIT"></a>
+  <strong>An efficient and accurate deep learning framework for prediction of experimental vibrational spectra</strong>
+</p>
+
+<p align="center">
+  <a href="./documentation/DATA_AND_MODELS.md"><img src="./documentation/assets/checkpoints.svg" alt="Hugging Face checkpoints"></a>&nbsp;
+  <a href="./test/README.md"><img src="./documentation/assets/harmospec.svg" alt="HarmoSpec test set"></a>&nbsp;
+  <a href="./LICENSE"><img src="./documentation/assets/license.svg" alt="MIT license for the code"></a>
 </p>
 
 ## Overview
 
-**HARMONY** is a [two-stage deep learning framework](documentation/assets/harmony.svg) for predicting experimental **infrared (IR) and Raman spectra** from molecular structures.
+**HARMONY** predicts experimental **infrared (IR) and Raman spectra** from a SMILES string. Our [two-stage framework](documentation/assets/harmony.svg) uses six EquiformerV3 models to optimize the molecular geometry and predict the tensors needed for normal-mode analysis. **HarmoNet** combines the resulting harmonic spectra with the molecular graph and measurement conditions to predict the observed bands.
 
-Starting from a SMILES string, we use six **EquiformerV3** models to optimize the molecular geometry and predict the tensors needed to calculate harmonic spectra. **HarmoNet** combines these spectra with the molecular graph and measurement conditions. This allows us to predict how the spectrum of the same molecule changes with sample phase or preparation.
-
-On the [**HarmoSpec test set**](#evaluation) (1,921 molecules), mean cosine similarities reach **0.912 for IR** and **0.910 for Raman**.
+On the [HarmoSpec test set](#evaluation) of 1,921 molecules, mean cosine similarity is **0.912 for IR** and **0.910 for Raman**.
 
 <p align="center">
   <picture>
     <source media="(max-width: 760px)" srcset="./documentation/assets/fig2-acd-mobile.svg">
-    <img src="./documentation/assets/fig2-acd.svg" alt="Figure 2A compares gas-phase IR accuracy and time per molecule. HARMONY achieves cosine similarities of 0.963 for 1-chloropropan-2-ol (C) and 0.973 for quinolin-8-yl acetate (D)." width="100%">
+    <img src="./documentation/assets/fig2-acd.svg" width="100%" alt="For 45 molecules with gas-phase IR spectra, HARMONY averages 0.915 cosine similarity and 2.09 s per molecule. The cosine similarities are 0.963 for 1-chloropropan-2-ol and 0.973 for quinolin-8-yl acetate.">
   </picture>
 </p>
 
-**Gas-phase IR prediction (Fig. 2).** For 45 molecules, HARMONY achieves a mean cosine similarity of **0.915** in **2.09 s per molecule** (A). We compare predictions (colored lines) with measured spectra (gray shading) for 1-chloropropan-2-ol (C) and quinolin-8-yl acetate (D).
+<p align="center"><em><a href="./documentation/assets/fig2-acd.svg">Fig. 2.</a> Gas-phase IR benchmark on 45 molecules. Predictions appear in color and measurements in gray.</em></p>
 
-> For the inverse task, [**Vib2Mol**](https://github.com/X1nyuLu/vib2mol) generates candidate structures from vibrational spectra. We use HARMONY to [verify these candidates](documentation/INVERSE.md) against the measured spectra.
+> [Vib2Mol](https://github.com/X1nyuLu/vib2mol) proposes molecular structures from spectra. HARMONY [verifies the candidates](documentation/INVERSE.md) by comparing predicted and measured spectra.
 
 ## Quick start
 

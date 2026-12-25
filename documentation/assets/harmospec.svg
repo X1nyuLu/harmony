@@ -1,9 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="126" height="20" role="img" aria-label="HarmoSpec test set">
-  <title>HarmoSpec test set</title>
-  <path fill="#555" d="M0 0h73v20H0z"/>
-  <path fill="#1272b8" d="M73 0h53v20H73z"/>
-  <g fill="#fff" font-family="Verdana,DejaVu Sans,sans-serif" font-size="11" text-anchor="middle">
-    <text x="36.5" y="14">HarmoSpec</text>
-    <text x="99.5" y="14">Test set</text>
-  </g>
+<svg xmlns="http://www.w3.org/2000/svg" width="76" height="28" viewBox="0 0 76 28" role="img">
+  <title>Test set</title>
+  <rect x=".5" y=".5" width="75" height="27" rx="5" stroke="#b9dfd8" fill="#eaf6f4"/>
+  <g transform="translate(6 6)" stroke="#216962" stroke-width="1.35" fill="none" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="8" cy="4" rx="6" ry="2.6"/><path d="M2 4v8c0 3.5 12 3.5 12 0V4M2 8c0 3.5 12 3.5 12 0"/></g>
+  <text x="26" y="18.4" font-family="Arial, Helvetica, sans-serif" font-size="11.6" font-weight="bold" fill="#216962">Test set</text>
 </svg>
