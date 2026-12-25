@@ -8,15 +8,20 @@
 
 ## Overview
 
-**HARMONY** is a two-stage deep learning framework for predicting experimental **infrared (IR) and Raman spectra** from molecular structures.
+**HARMONY** is a [two-stage deep learning framework](documentation/assets/harmony.svg) for predicting experimental **infrared (IR) and Raman spectra** from molecular structures.
 
 Starting from a SMILES string, we use six **EquiformerV3** models to optimize the molecular geometry and predict the tensors needed to calculate harmonic spectra. **HarmoNet** combines these spectra with the molecular graph and measurement conditions. This allows us to predict how the spectrum of the same molecule changes with sample phase or preparation.
 
+On the [**HarmoSpec test set**](#evaluation) (1,921 molecules), mean cosine similarities reach **0.912 for IR** and **0.910 for Raman**.
+
 <p align="center">
-  <img src="./documentation/assets/harmony.svg" alt="Two stages of HARMONY, from a molecular structure to harmonic spectra and from harmonic spectra to experimental IR and Raman predictions" width="100%">
+  <picture>
+    <source media="(max-width: 760px)" srcset="./documentation/assets/fig2-acd-mobile.svg">
+    <img src="./documentation/assets/fig2-acd.svg" alt="Figure 2A compares gas-phase IR accuracy and time per molecule. HARMONY achieves cosine similarities of 0.963 for 1-chloropropan-2-ol (C) and 0.973 for quinolin-8-yl acetate (D)." width="100%">
+  </picture>
 </p>
 
-On the **HarmoSpec** test set of 1,921 molecules, HARMONY achieves mean cosine similarities of **0.912 for IR** and **0.910 for Raman**.
+**Gas-phase IR prediction (Fig. 2).** For 45 molecules, HARMONY achieves a mean cosine similarity of **0.915** in **2.09 s per molecule** (A). We compare predictions (colored lines) with measured spectra (gray shading) for 1-chloropropan-2-ol (C) and quinolin-8-yl acetate (D).
 
 > For the inverse task, [**Vib2Mol**](https://github.com/X1nyuLu/vib2mol) generates candidate structures from vibrational spectra. We use HARMONY to [verify these candidates](documentation/INVERSE.md) against the measured spectra.
 
