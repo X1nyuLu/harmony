@@ -1,0 +1,48 @@
+{
+  "sample_phase": {
+    "unknown": 0,
+    "gas": 1,
+    "liquid": 2,
+    "solid": 3
+  },
+  "preparation": {
+    "unknown": 0,
+    "neat": 1,
+    "gas_cell": 2,
+    "film": 3,
+    "powder": 4,
+    "kbr_disc": 5,
+    "ki_disc": 6,
+    "nujol_mull": 7,
+    "split_mull": 8,
+    "solution_cell": 9
+  },
+  "matrix_high": {
+    "unknown": 0,
+    "none": 1,
+    "kbr": 2,
+    "ki": 3,
+    "nujol": 4,
+    "fluorolube": 5,
+    "ccl4": 6,
+    "cs2": 7,
+    "water": 8,
+    "organic_solvent": 9,
+    "n2": 10,
+    "other": 11
+  },
+  "matrix_low": {
+    "unknown": 0,
+    "none": 1,
+    "kbr": 2,
+    "ki": 3,
+    "nujol": 4,
+    "fluorolube": 5,
+    "ccl4": 6,
+    "cs2": 7,
+    "water": 8,
+    "organic_solvent": 9,
+    "n2": 10,
+    "other": 11
+  }
+}

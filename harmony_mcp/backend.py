@@ -15,7 +15,7 @@ from .configuration import CHECKPOINT_FLAGS, load_config, resolve_device, valida
 ROOT = Path(__file__).resolve().parents[1]
 JOBS = None  # Optional override for isolated tests; production uses deployment.json.
 DEFAULT_HARMONET_CKPT = ROOT.parent / "harmony-hf/checkpoints/harmonet.safetensors"
-DEFAULT_METADATA_DIR = ROOT.parent / "harmony-hf/metadata"
+DEFAULT_METADATA_DIR = ROOT / "metadata"
 
 
 def resolve_spectrum_path(path):

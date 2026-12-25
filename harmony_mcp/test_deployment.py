@@ -30,13 +30,29 @@ class DeploymentTests(unittest.TestCase):
             write_json(source / "manifest.json", {"schema": "harmony-mcp-bundle-v1", "status": "complete", "files": entries})
             target = Path(tmp) / "moved"
             shutil.move(str(source), target)
-            with patch.dict("os.environ", {}, clear=True):
+            with patch.dict("os.environ", {"HARMONY_MODEL_DIR": str(source)}, clear=True), \
+                    patch("harmony_mcp.configuration.ROOT", target.resolve()):
                 verify(target)
-                loaded = load_config(target / "harmony_mcp/deployment.json")
+                loaded = load_config()
             self.assertEqual(loaded["checkpoints"]["energy"], str(target.resolve() / "weight.pth"))
+            self.assertEqual(loaded["metadata_dir"], str(target.resolve() / "metadata"))
             (target / "weight.pth").write_bytes(b"corrupted")
             with self.assertRaisesRegex(ValueError, "Integrity check failed"):
                 verify(target)
+
+    def test_explicit_deployment_keeps_its_asset_paths(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp).resolve()
+            custom = json.loads((ROOT / "harmony_mcp/deployment.json").read_text())
+            custom.update(base_dir=".", metadata_dir="encoding")
+            custom["checkpoints"]["harmonet"] = "local/model.pth"
+            write_json(root / "custom.json", custom)
+            with patch.dict("os.environ", {"HARMONY_MODEL_DIR": "other-models",
+                                           "HARMONY_DEPLOYMENT_CONFIG": str(root / "custom.json")}, clear=True):
+                loaded = load_config()
+            self.assertEqual(Path(loaded["metadata_dir"]), root / "encoding")
+            for key, value in loaded["checkpoints"].items():
+                self.assertEqual(Path(value), (root / custom["checkpoints"][key]).resolve())
 
     def test_explicit_metadata_requires_no_training_lmdb(self):
         # Isolate validation from GPU/PyG imports; test the actual production function.

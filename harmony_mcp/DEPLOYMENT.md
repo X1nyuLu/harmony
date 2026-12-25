@@ -1,6 +1,6 @@
 # Local deployment and packaging
 
-For a source checkout use `python harmony_mcp/launch.py` as the local STDIO server. The default profile reads the forward model repository alongside the checkout, or from `HARMONY_MODEL_DIR`. Its metadata and seven weights must stay paired. The CLI and MCP use the same SEAM epoch 99 model and single SG(14,3) pass. Default outputs go to `results/harmony_mcp/`.
+For a source checkout use `python harmony_mcp/launch.py` as the local STDIO server. The default profile reads three JSON files from the GitHub checkout’s `metadata/` and seven weights from `../harmony-hf/checkpoints/`. To relocate only the weights, set `HARMONY_MODEL_DIR` to the directory containing `checkpoints/`. Run `python scripts/maintenance/verify_models.py` to check the pairing. The CLI and MCP use the same SEAM epoch 99 model and single SG(14,3) pass. Default outputs go to `results/harmony_mcp/`.
 
 ## Relocatable forward bundle
 

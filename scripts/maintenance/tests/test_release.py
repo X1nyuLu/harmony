@@ -5,7 +5,7 @@ import tarfile
 import tempfile
 import unittest
 
-from scripts.maintenance.release import audit, export
+from scripts.maintenance.release import ROOT, audit, export
 
 
 class ReleaseTest(unittest.TestCase):
@@ -20,7 +20,8 @@ class ReleaseTest(unittest.TestCase):
         self.git('-c', 'user.name=Test', '-c', 'user.email=test@example.org', 'commit', '-qm', 'fixture')
 
     def git(self, *args):
-        subprocess.run(['git', '-C', str(self.root), *args], check=True, capture_output=True)
+        return subprocess.run(['git', '-C', str(self.root), *args],
+                              check=True, capture_output=True).stdout
 
     def write(self, name, content):
         path = self.root / name
@@ -49,6 +50,54 @@ class ReleaseTest(unittest.TestCase):
                 self.assertEqual(hashlib.sha256(archive.extractfile('harmony/' + name).read()).hexdigest(), digest)
         with self.assertRaises(FileExistsError):
             export(self.root, output)
+
+    def test_fixed_split_in_git_and_archive(self):
+        for name in ('.gitignore', '.gitattributes'):
+            (self.root / name).write_bytes((ROOT / name).read_bytes())
+        self.git('config', 'core.autocrlf', 'true')
+        public = {
+            'test/README.md': b'# Test split\n',
+            'test/SHA256SUMS': b'fixture\n',
+            'test/manifest.json': b'{}\n',
+            'test/records.jsonl': b'{"index":0}\r\n{"index":1}\n',
+            'test/spectra.npz': b'PK\x03\x04\x00\r\n\xff',
+            'metadata/metadata_schema.json': b'{}\n',
+            'metadata/metadata_train_stats.json': b'{}\n',
+            'metadata/metadata_vocab.json': b'{}\n',
+        }
+        for name, content in public.items():
+            path = self.root / name
+            path.parent.mkdir(exist_ok=True)
+            path.write_bytes(content)
+        private = ('test/answers.json', 'test/extra/spectra.npz', 'test/training.csv',
+                   'metadata/private.json', 'metadata/sub/metadata_schema.json',
+                   'other/test/spectra.npz', 'other/test/records.jsonl',
+                   'other/metadata/metadata_vocab.json', 'extra.jsonl')
+        for name in private:
+            self.write(name, 'private\n')
+        self.write('other/test/helper.py', 'x = 1\n')
+        self.git('add', '.')
+        tracked = set(self.git('ls-files').decode().splitlines())
+        self.assertTrue(public.keys() <= tracked)
+        self.assertTrue(tracked.isdisjoint(private))
+        self.assertIn('other/test/helper.py', tracked)
+        for name, content in public.items():
+            self.assertEqual(self.git('show', ':' + name), content)
+            self.assertEqual(self.git('cat-file', '--filters', ':' + name), content)
+        for name in ('test/spectra.npz', 'test/records.jsonl'):
+            self.assertEqual(self.git('check-attr', 'filter', 'text', '--', name).decode().splitlines(),
+                             [f'{name}: filter: unset', f'{name}: text: unset'])
+
+        self.git('add', '--force', '--', *private)
+        output = self.root / 'dist/source.tar.gz'
+        export(self.root, output)
+        with tarfile.open(output) as archive:
+            names = archive.getnames()
+            self.assertIn('harmony/other/test/helper.py', names)
+            for name in private:
+                self.assertNotIn('harmony/' + name, names)
+            for name, content in public.items():
+                self.assertEqual(archive.extractfile('harmony/' + name).read(), content)
 
     def test_secret_is_redacted_and_blocks_export(self):
         token = 'gh' + 'p_' + 'a' * 36

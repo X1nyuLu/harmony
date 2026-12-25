@@ -20,13 +20,15 @@ Use a new output filename for each export. Existing archives are never
 overwritten. The archive includes `harmony/SOURCE_MANIFEST.json` with per-file
 SHA-256 hashes and the source Git revision. No files are extracted by the tool.
 The reserved `models/equiformerV3_modules/Jd.pt` basis data is retained because
-the model imports it; learned checkpoints are excluded.
+the model imports it. The archive includes all three JSON files in `metadata/`
+and all five files in `test/`, including the processed experimental spectra.
+These eight files use ordinary Git in the GitHub checkout. Review the
+[data notice](../DATA_NOTICE.md) before sharing the archive or repository history.
 
-Excluded material includes datasets, model weights, evaluation outputs,
-transcripts, virtual environments, manuscript files, historical archives and
-copied CP2K parameter assets. These remain available locally. Optional CP2K
-comparisons require the upstream assets separately. Relative paths in older
-experiment scripts can still require local data or a sibling Vib2Mol checkout.
+The exporter excludes learned weights, training and validation datasets,
+evaluation outputs, transcripts, virtual environments, manuscript files,
+historical archives and copied CP2K assets. Some experiments also need
+upstream CP2K assets or a sibling Vib2Mol checkout.
 
 The audit parses Python sources, rejects symlinks and checks a limited set of
 credential patterns. Findings contain file/line references, never matched
@@ -37,13 +39,12 @@ source-packaging check, not a general secret scanner or a scientific validation.
 
 - Review `NOTICE` and resolve the remaining third-party provenance items.
   MIT covers original contributions, not every external asset automatically.
-- Verify the model checkout with `python scripts/maintenance/verify_models.py`.
-  Run `git lfs fsck` in that checkout. Confirm weight redistribution terms and
-  add the final public cross-links once both repository names are assigned.
-  The forward release excludes training data and inverse weights.
-  The companion model checkout also contains processed test spectra. Verify
-  with `--with-test` and confirm the applicable data permissions before sharing
-  files or repository history that contains the split.
+- Run `python scripts/maintenance/verify_models.py --with-test` to check seven
+  Hugging Face weights, three GitHub metadata files and both GitHub test data
+  files. Run `git lfs fsck` in the model checkout. Confirm distribution
+  permissions for the weights and test spectra, including any Git history.
+  The model checkout contains only the seven weights in `checkpoints/`,
+  the model card and Git configuration.
 - Test installation and a small prediction in a fresh environment using the
   distributed assets. Local source tests do not establish a clean installation.
 - If publishing the existing Git repository, review its **history** as well as

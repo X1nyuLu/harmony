@@ -2,6 +2,9 @@
 
 | Layer | Directory / entry point | Status |
 |---|---|---|
+| Model metadata | [`metadata/`](../metadata/) | Three JSON files tracked in GitHub |
+| Forward benchmark | [`test/`](../test/README.md), `scripts/evaluation/harmospec_test.py` | Five files tracked in GitHub, including processed spectra. See the [data notice](../DATA_NOTICE.md) |
+| Forward weights | `../harmony-hf/checkpoints/` | Seven Safetensors files in the companion Hugging Face checkout |
 | Model training | `main.py`, `config.yaml`, `models/`, `trainers/`, `utils/` | Core |
 | Spectral/tensor evaluation | `regression_eval.py`, `mlip_metrics.py`, `pred_spectrum.py`, `mlip_latency.py` | Core |
 | Dataset construction | `scripts/harmospec/` | Reusable workflows; some benchmark defaults refer to local source collections |

@@ -1,0 +1,16 @@
+{
+  "matrix_boundary_cm1": {
+    "count": 1299,
+    "mean": 1327.7205542725173,
+    "std": 40.138209659544316,
+    "min": 600.0,
+    "max": 1800.0
+  },
+  "laser_wavelength_nm": {
+    "count": 2015,
+    "mean": 488.0,
+    "std": 1.0,
+    "min": 488.0,
+    "max": 488.0
+  }
+}

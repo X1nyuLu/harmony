@@ -55,6 +55,16 @@ def validate_vib2mol_assets(config):
     return values
 
 
+def harmonet_paths(base, checkpoint, metadata_dir):
+    """Keep a custom HarmoNet checkpoint paired with its own encoding files."""
+    ckpt, metadata = os.environ.get("HARMONY_HARMONET_CKPT"), os.environ.get("HARMONY_METADATA_DIR")
+    if bool(ckpt) != bool(metadata):
+        raise ValueError("Set HARMONY_HARMONET_CKPT and HARMONY_METADATA_DIR together.")
+    if ckpt:
+        return (base / Path(ckpt).expanduser()).resolve(), (base / Path(metadata).expanduser()).resolve()
+    return Path(checkpoint), Path(metadata_dir)
+
+
 def load_config(path=None):
     path = Path(path or os.environ.get("HARMONY_DEPLOYMENT_CONFIG") or
                 ROOT / "harmony_mcp/deployment.json").expanduser().resolve()
@@ -62,23 +72,20 @@ def load_config(path=None):
     if config.get("schema") != "harmony-mcp-deployment-v1":
         raise ValueError("Unsupported HARMONY deployment schema")
     base = (path.parent / config.get("base_dir", ".")).resolve()
-    default_checkout = (path == ROOT / "harmony_mcp/deployment.json"
-                        and config["metadata_dir"] == "../harmony-hf/metadata")
+    # Relocate only the source checkout's default weights. Bundles and custom
+    # deployments specify their own paths and may also use "metadata".
+    if path == ROOT / "harmony_mcp/deployment.json" and os.environ.get("HARMONY_MODEL_DIR"):
+        weights = Path(os.environ["HARMONY_MODEL_DIR"]).expanduser().resolve() / "checkpoints"
+        for key in CHECKPOINT_FLAGS:
+            if config["checkpoints"][key] == f"../harmony-hf/checkpoints/{key}.safetensors":
+                config["checkpoints"][key] = str(weights / f"{key}.safetensors")
     config["checkpoints"] = {key: str((base / config["checkpoints"][key]).resolve())
                              for key in CHECKPOINT_FLAGS}
     for key in ("metadata_dir", "output_dir"):
         config[key] = str((base / config[key]).resolve())
-    if default_checkout and os.environ.get("HARMONY_MODEL_DIR"):
-        assets = Path(os.environ["HARMONY_MODEL_DIR"]).expanduser().resolve()
-        config["metadata_dir"] = str(assets / "metadata")
-        config["checkpoints"] = {key: str(assets / "checkpoints" / f"{key}.safetensors")
-                                 for key in CHECKPOINT_FLAGS}
-    ckpt, metadata = os.environ.get("HARMONY_HARMONET_CKPT"), os.environ.get("HARMONY_METADATA_DIR")
-    if bool(ckpt) != bool(metadata):
-        raise ValueError("Set HARMONY_HARMONET_CKPT and HARMONY_METADATA_DIR together.")
-    if ckpt:
-        config["checkpoints"]["harmonet"] = str((base / ckpt).resolve())
-        config["metadata_dir"] = str((base / metadata).resolve())
+    ckpt, metadata = harmonet_paths(base, config["checkpoints"]["harmonet"], config["metadata_dir"])
+    config["checkpoints"]["harmonet"] = str(ckpt)
+    config["metadata_dir"] = str(metadata)
     window, order = config["sg_window"], config["sg_order"]
     if not isinstance(window, int) or not isinstance(order, int) or (window != 0 and not (3 <= window <= 1024 and 0 <= order < window)) or order < 0:
         raise ValueError("Invalid SG window/order")

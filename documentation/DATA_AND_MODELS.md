@@ -2,7 +2,7 @@
 
 ## Obtain and verify the model
 
-The forward model has a separate checkout, `harmony-hf/`. The [pinned manifest](../models/release/manifest.json) in this source repository records each file's SHA-256, size and training identity. Run commands from `harmony/` in the [scientific environment](INSTALLATION.md).
+The GitHub checkout contains three [metadata files](../metadata/) and the [test split](../test/README.md) as ordinary Git files. The Hugging Face checkout, `harmony-hf/`, contains the seven weights under `checkpoints/`, the model card and Git configuration. The [forward manifest](../models/release/manifest.json) in GitHub pins the weights and metadata by size and SHA-256. Run commands from `harmony/` in the [scientific environment](INSTALLATION.md).
 
 With a full Git checkout, materialize the weights and verify their contents.
 
@@ -11,7 +11,9 @@ git -C ../harmony-hf lfs pull
 python scripts/maintenance/verify_models.py
 ```
 
-Offline snapshots with the actual weight files need only the second command. To use a different location, set `HARMONY_MODEL_DIR` to the absolute directory containing `checkpoints/` and `metadata/`. If you have a Hub repository ID, you can fetch just the forward files into a separate snapshot directory. Set `HARMONY_HF_REPO` to the model ID and `HARMONY_HF_REVISION` to its commit hash before running
+For an offline snapshot with materialized weights, run only the verifier. To change the weights location, set `HARMONY_MODEL_DIR` to the directory containing `checkpoints/`. The verifier and benchmark also accept `--model-dir`. Both options leave `metadata/` and `test/` in the GitHub checkout.
+
+To download only the seven weights from the Hub, set `HARMONY_HF_REPO` to the model ID and `HARMONY_HF_REVISION` to its commit hash. Use a separate snapshot directory.
 
 ```bash
 python -m pip install huggingface_hub
@@ -20,7 +22,7 @@ python scripts/maintenance/verify_models.py \
   --repo-id "$HARMONY_HF_REPO" --revision "$HARMONY_HF_REVISION"
 ```
 
-The default download selects inference assets. Add `--with-test` to the verifier command to also fetch and verify the two test files when you have access. The verifier reads the checksum list from the source checkout. It detects unresolved Git LFS pointers and mismatched files. Inference uses local files and performs no download.
+By default the verifier checks seven weights and three local metadata files. Add `--with-test` to check the two local test data files as well. The verifier catches unresolved Git LFS pointers and checksum mismatches. Only `--repo-id` triggers a download.
 
 | Component | Files | How they are used |
 | --- | --- | --- |
@@ -29,7 +31,7 @@ The default download selects inference assets. Add `--with-test` to the verifier
 | Experimental spectra | `harmonet.safetensors` | HarmoSpec v3, direct-force harmonic inputs, patch-boundary loss, epoch 99 |
 | Conditioning | `metadata_schema.json`, `metadata_vocab.json`, `metadata_train_stats.json` | Encoding and numerical normalization for this exact HarmoNet training split |
 
-The seven weight files total 1,033,734,678 bytes. They contain model tensors and registered buffers at their original precision. They omit optimizer and scheduler state. Keep the metadata files together with the selected HarmoNet. The retrieval verifier uses different normalization statistics, even where the vocabulary matches.
+The seven weight files total 1,033,734,678 bytes. They contain model tensors and registered buffers at their original precision. They omit optimizer and scheduler state. Use the matching GitHub metadata for the selected HarmoNet. The retrieval verifier uses different normalization statistics, even where the vocabulary matches.
 
 ## Measurement conditions
 
@@ -51,14 +53,14 @@ The [ethanol example](../examples/ethanol.json) supplies a shared condition for 
 ```
 
 - `sample_phase` accepts `gas`, `liquid`, `solid` and `unknown`.
-- `preparation` and the two matrix fields use the categories in `metadata/metadata_vocab.json`. Only use `none` if an absent matrix is explicit. Omitted categorical values become `unknown`.
+- `preparation` and the two matrix fields use the categories in the [metadata vocabulary](../metadata/metadata_vocab.json). Only use `none` if an absent matrix is explicit. Omitted categorical values become `unknown`.
 - `matrix_boundary_cm1` is the transition wavenumber between the two media. Supply a number in 400–4,000 cm⁻¹ or leave it out.
 - To compare several conditions, supply an array of objects under either modality. Each produces its own output column. The CLI's `--list-metadata` option previews conditions without loading a model.
 - The default prediction makes no assumption about missing conditions. The optional `--common-metadata` mode instead enumerates frequent training conditions, which requires a separate `--metadata-dataset-dir` with `train.lmdb` and its matching metadata.
 
 ## Fixed HarmoSpec test split
 
-The companion model checkout stores `test/records.jsonl` and `test/spectra.npz` under Git LFS. They contain the molecular graphs' SMILES, measurement conditions, precomputed harmonic inputs, measured targets and masks. Review the model checkout's data notice before sharing these files. The [test manifest](../models/release/harmospec_test.json) pins the file sizes and SHA-256 hashes independently of the ten inference files.
+The GitHub [test directory](../test/README.md) contains `records.jsonl` and `spectra.npz` with molecular SMILES, measurement conditions, precomputed harmonic inputs, measured targets and masks. The [test manifest](../models/release/harmospec_test.json) pins both files. Review the [data notice](../DATA_NOTICE.md) before sharing them.
 
 ```bash
 python scripts/maintenance/verify_models.py --with-test
@@ -66,13 +68,19 @@ python -m scripts.evaluation.harmospec_test
 python -m scripts.evaluation.check_harmospec_scores results/harmospec-test
 ```
 
-The evaluation command alone needs only `checkpoints/harmonet.safetensors`, three metadata files and both test files. Use `--model-dir` or `HARMONY_MODEL_DIR` to select a different model directory. It builds a temporary LMDB, calls the same prediction and scoring functions as `regression_eval.py`, and checks the complete record order, 3,343 IR and 252 Raman scores, 1,921 molecules and 18 condition groups. Each mean must be within 0.00001 of the CPU reference and round to the reported three decimals. A new output directory is required for each run.
+The evaluation command alone requires only `checkpoints/harmonet.safetensors` from Hugging Face, plus the three metadata and two test data files from GitHub. It builds a temporary LMDB, calls the same prediction and scoring functions as `regression_eval.py`, and checks the complete record order, 3,343 IR and 252 Raman scores, 1,921 molecules and 18 condition groups. Each mean must be within 0.00001 of the CPU reference and round to the reported three decimals. A new output directory is required for each run.
 
-To use the original CLI with a persistent copy, run `python -m scripts.evaluation.harmospec_test --export-lmdb .` in the source checkout. This creates the dataset directory below only if it does not already exist. The exported LMDB retains the original records and may have a different binary hash because database page layout varies by platform.
+To use `regression_eval.py` with a persistent copy, export the split from the GitHub checkout. This step requires no weights.
+
+```bash
+python -m scripts.evaluation.harmospec_test --export-lmdb .
+```
+
+This creates `datasets/harmospec-v3-eqv3-fullml-direct-force/test.lmdb` and copies the three metadata files alongside it. The destination dataset directory must be new. The exported records match the supplied split, though the database hash can vary with the platform's page layout.
 
 ## Training and evaluation assets
 
-Training and validation splits must be prepared separately. [HarmoSpec preparation](../scripts/harmospec/README.md) describes processing independently obtained inputs. The source contains small evaluation panel manifests and published aggregate values. The source checkout contains no measured spectra. The companion test split is for the forward benchmark. Neither checkout includes inverse answer keys or agent transcripts.
+Prepare training and validation splits separately. [HarmoSpec preparation](../scripts/harmospec/README.md) describes processing independently obtained inputs. The bundled split covers the forward benchmark only. Neither checkout includes inverse answer keys or agent transcripts.
 
 | Workflow | Required files |
 | --- | --- |
@@ -86,4 +94,4 @@ Keep the split assignments, modality labels (IR 0, Raman 1) and measured-region 
 
 The training code writes `checkpoints/<dataset>/<task>/<model>/<run>/`. Choose a validation-selected epoch checkpoint for evaluation and `latest.pth` for training resume. The released model state can initialize compatible models via `--base-model-path`. Use trusted sources for LMDB and legacy PyTorch checkpoints, which rely on Python serialization.
 
-Original HARMONY software, separately supplied weights, and source datasets have distinct distribution terms. See [NOTICE](../NOTICE).
+See [NOTICE](../NOTICE) for software attribution and the [data notice](../DATA_NOTICE.md) for data and model terms.

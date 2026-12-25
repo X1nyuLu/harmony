@@ -56,6 +56,7 @@ tmp.*
 *.pkl
 *.pickle
 *.npz
+*.jsonl
 *.parquet
 *.whl
 *.pem
@@ -65,6 +66,19 @@ tmp.*
 *.tar.gz
 *.zip
 /harmony-hf/
-/metadata/
 /publication/main_figures/
 *.local.json
+
+# Only the fixed HarmoSpec test split and its matching preprocessing metadata.
+metadata/
+!/metadata/
+/metadata/**
+!/metadata/metadata_schema.json
+!/metadata/metadata_train_stats.json
+!/metadata/metadata_vocab.json
+/test/**
+!/test/README.md
+!/test/SHA256SUMS
+!/test/manifest.json
+!/test/records.jsonl
+!/test/spectra.npz

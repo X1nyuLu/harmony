@@ -1,7 +1,7 @@
 {
   "schema": "harmony-mcp-deployment-v1",
   "base_dir": "..",
-  "metadata_dir": "../harmony-hf/metadata",
+  "metadata_dir": "metadata",
   "output_dir": "results/harmony_mcp",
   "device": "cuda:0",
   "sg_window": 14,

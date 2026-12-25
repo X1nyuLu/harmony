@@ -10,12 +10,17 @@ import subprocess
 import tarfile
 
 ROOT = Path(__file__).resolve().parents[2]
+HARMOSPEC_FILES = {
+    'metadata/metadata_schema.json', 'metadata/metadata_train_stats.json',
+    'metadata/metadata_vocab.json', 'test/README.md', 'test/SHA256SUMS',
+    'test/manifest.json', 'test/records.jsonl', 'test/spectra.npz',
+}
 EXCLUDED = {
     'archive', 'appendix', 'datasets', 'docs', 'results', 'checkpoints', 'runs',
     'logs', 'logs_md', 'sessions', 'md_runs', 'xtb-cache', 'dist', 'build',
     'harmony-manuscript', 'manuscript', '__pycache__', 'venv', 'metadata', 'harmony-hf',
 }
-EXCLUDED_PREFIXES = ('publication/generated/', 'publication/main_figures/', 'scripts/harmospec/assets/cp2k_2024.2/',
+EXCLUDED_PREFIXES = ('test/', 'publication/generated/', 'publication/main_figures/', 'scripts/harmospec/assets/cp2k_2024.2/',
                      'vib2mol_harmony/runs/', 'vib2mol_harmony/prepared/')
 SECRET_PATTERNS = {
     'private_key': re.compile(r'-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----'),
@@ -35,12 +40,15 @@ def eligible(name):
     path = PurePosixPath(name)
     if path.is_absolute() or '..' in path.parts or '\\' in name:
         return False
+    # Exact root-relative names only, including when artifacts were force-added.
+    if name in HARMOSPEC_FILES:
+        return True
     if any(p in EXCLUDED for p in path.parts) or name.startswith(EXCLUDED_PREFIXES):
         return False
     if any(p.startswith('.') and p not in {'.github', '.gitignore', '.gitattributes'}
            for p in path.parts):
         return False
-    if path.suffix.lower() in {'.pth', '.safetensors', '.ckpt', '.bin', '.npz', '.pkl', '.pickle',
+    if path.suffix.lower() in {'.pth', '.safetensors', '.ckpt', '.bin', '.npz', '.jsonl', '.pkl', '.pickle',
                                 '.parquet', '.zip', '.tar', '.gz', '.lmdb', '.hdf5', '.whl', '.pyc', '.ipynb'}:
         return False
     if path.suffix == '.pt' and name != 'models/equiformerV3_modules/Jd.pt':

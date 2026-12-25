@@ -42,6 +42,7 @@ PROJECT_ROOT = Path(__file__).resolve().parents[2]
 if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
 
+from harmony_mcp.configuration import harmonet_paths  # noqa: E402
 from physical_validation.harmony_calculator import HarmonyCalculator  # noqa: E402
 from utils.spectral_postprocessing import smooth_prediction, validate_sg, DEFAULT_SG_WINDOW, DEFAULT_SG_ORDER
 from regression_eval import load_model as load_harmonet  # noqa: E402
@@ -119,13 +120,14 @@ def parse_args(argv=None) -> argparse.Namespace:
     parser.add_argument(
         "--depolar-ckpt", dest="dp_ckpt",
         default=str(DEFAULT_CHECKPOINTS["depolar"]))
-    parser.add_argument(
-        "--harmonet-ckpt", type=Path, default=DEFAULT_CHECKPOINTS["harmonet"])
+    harmonet_ckpt, metadata_dir = harmonet_paths(
+        PROJECT_ROOT, DEFAULT_CHECKPOINTS["harmonet"], PROJECT_ROOT / "metadata")
+    parser.add_argument("--harmonet-ckpt", type=Path, default=harmonet_ckpt)
 
     parser.add_argument(
         "--metadata-dataset-dir", type=Path,
-        default=MODEL_DIR / "metadata",
-        help="HarmoSpec directory providing train frequencies and encoding")
+        default=metadata_dir,
+        help="Directory with HarmoNet encoding JSON files and, for --common-metadata, train.lmdb")
     conditions = parser.add_mutually_exclusive_group()
     conditions.add_argument("--common-metadata", action="store_true",
                             help="Select frequent conditions from train.lmdb")
@@ -200,7 +202,7 @@ def validate_args(args: argparse.Namespace) -> None:
     for name in required_metadata:
         path = args.metadata_dataset_dir / name
         if not path.is_file():
-            raise FileNotFoundError(f"Missing {path}. Check --metadata-dataset-dir and HARMONY_MODEL_DIR.")
+            raise FileNotFoundError(f"Missing {path}. Check --metadata-dataset-dir.")
     if args.list_metadata:
         return
     dual = resolve_force_checkpoints(args)

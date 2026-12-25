@@ -5,3 +5,13 @@
 *.csv text eol=lf
 *.pt binary
 *.png binary
+
+# Keep the checksum-pinned inputs in ordinary Git, including on CRLF checkouts.
+/metadata/metadata_schema.json text eol=lf -filter
+/metadata/metadata_train_stats.json text eol=lf -filter
+/metadata/metadata_vocab.json text eol=lf -filter
+/test/README.md text eol=lf -filter
+/test/SHA256SUMS text eol=lf -filter
+/test/manifest.json text eol=lf -filter
+/test/records.jsonl -text -filter
+/test/spectra.npz binary -filter

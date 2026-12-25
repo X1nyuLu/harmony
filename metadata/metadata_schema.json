@@ -1,0 +1,30 @@
+{
+  "version": "harmospec-metadata-v3",
+  "categorical_fields": [
+    "sample_phase",
+    "preparation",
+    "matrix_high",
+    "matrix_low"
+  ],
+  "continuous_fields": [
+    "matrix_boundary_cm1",
+    "laser_wavelength_nm"
+  ],
+  "processing_flags": [],
+  "field_groups": {
+    "core": [
+      "sample_phase",
+      "preparation",
+      "matrix_high",
+      "matrix_low",
+      "matrix_boundary_cm1"
+    ],
+    "acquisition": [
+      "laser_wavelength_nm"
+    ],
+    "provenance": []
+  },
+  "status_contract": "metadata_available + metadata_inferred",
+  "normalization": "train-only z-score; missing continuous values map to zero",
+  "unknown_category_index": 0
+}

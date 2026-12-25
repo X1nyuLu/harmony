@@ -16,7 +16,7 @@ ROOT = Path(__file__).resolve().parents[2]
 if __package__ in (None, ""):
     sys.path.insert(0, str(ROOT))
 
-from scripts.maintenance.verify_models import PINNED, TEST_PINNED, split_files, verify
+from scripts.maintenance.verify_models import TEST_PINNED, forward_files, split_files, verify
 from scripts.evaluation.check_harmospec_scores import check_scores
 
 SPLIT = json.loads(TEST_PINNED.read_text())
@@ -24,23 +24,26 @@ DS = SPLIT["dataset"]
 COUNT = SPLIT["records"]
 
 
-def verify_inputs(model_dir):
-    """Only the Stage B weights, metadata and the two test files are needed."""
-    model_files = json.loads(PINNED.read_text())["files"]
-    required = [f for f in model_files if f["path"].startswith("metadata/") or
-                f["path"] == "checkpoints/harmonet.safetensors"]
-    verify(model_dir, required + split_files())
+def verify_inputs(model_dir=None):
+    """Only inference needs the Stage B weight. Export uses the source files alone."""
+    weights, metadata = forward_files()
+    verify(ROOT, metadata + split_files())
+    if model_dir is not None:
+        harmonet = [item for item in weights if item["path"] == "checkpoints/harmonet.safetensors"]
+        if len(harmonet) != 1:
+            raise ValueError("Expected one HarmoNet checkpoint in the forward manifest")
+        verify(model_dir, harmonet)
 
 
-def materialize(parent, model_dir):
+def materialize(parent):
     """Build a local LMDB in native page format from JSON and numeric arrays."""
     import lmdb
     import numpy as np
-    data_dir = model_dir / "test"
+    data_dir = ROOT / "test"
     folder = parent / "datasets" / DS
     folder.mkdir(parents=True, exist_ok=False)
     for name in ["metadata_schema.json", "metadata_train_stats.json", "metadata_vocab.json"]:
-        shutil.copyfile(model_dir / "metadata" / name, folder / name)
+        shutil.copyfile(ROOT / "metadata" / name, folder / name)
     with np.load(data_dir / "spectra.npz", allow_pickle=False) as z:
         arrays = {key: z[key] for key in ("harmonic_spectrum", "experimental_spectrum", "valid_mask")}
     for k, a in arrays.items():
@@ -129,19 +132,19 @@ def main():
     parser.add_argument("--export-lmdb", type=Path, metavar="DIRECTORY",
                         help="Build datasets/<name>/test.lmdb under DIRECTORY and exit")
     args = parser.parse_args()
-    directory = args.model_dir.expanduser().resolve()
+    directory = None if args.export_lmdb else args.model_dir.expanduser().resolve()
     try:
         verify_inputs(directory)
     except ValueError as exc:
-        parser.error(f"{directory}\n{exc}")
+        parser.error(str(exc))
     if args.export_lmdb:
-        path, _ = materialize(args.export_lmdb.expanduser().resolve(), directory)
+        path, _ = materialize(args.export_lmdb.expanduser().resolve())
         print(f"Exported {path}")
         return
     if args.output.exists():
         parser.error("Output already exists. Use --output with a new directory.")
     with tempfile.TemporaryDirectory(prefix="harmospec-test-") as temp:
-        path, rows = materialize(Path(temp), directory)
+        path, rows = materialize(Path(temp))
         evaluate(path, rows, args.output, directory)
 
 

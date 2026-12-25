@@ -5,13 +5,19 @@ from pathlib import Path
 import tempfile
 import unittest
 
-from scripts.maintenance.verify_models import ROOT, PINNED, verify
+from scripts.maintenance.verify_models import ROOT, PINNED, forward_files, verify
 
 
 class ModelTests(unittest.TestCase):
     def test_deployment_and_manifest_agree(self):
         manifest = json.loads(PINNED.read_text())
-        models = {Path(f["path"]).stem: f for f in manifest["files"] if f["path"].endswith(".safetensors")}
+        checkpoints, metadata = forward_files()
+        self.assertEqual(len(checkpoints), 7)
+        self.assertCountEqual([f["path"] for f in metadata], [
+            "metadata/metadata_schema.json", "metadata/metadata_train_stats.json",
+            "metadata/metadata_vocab.json"])
+        verify(ROOT, metadata)
+        models = {Path(f["path"]).stem: f for f in checkpoints}
         self.assertEqual(len(models), 7)
         self.assertEqual(models["harmonet"]["epoch"], 99)
         self.assertTrue(models["harmonet"]["model_name"].endswith("_seam"))
@@ -19,7 +25,8 @@ class ModelTests(unittest.TestCase):
             config = json.loads((ROOT / file).read_text())
             self.assertEqual(config["checkpoints"], {
                 key: "../harmony-hf/" + item["path"] for key, item in models.items()})
-            self.assertEqual(config["metadata_dir"], "../harmony-hf/metadata")
+            base = (ROOT / file).parent / config["base_dir"]
+            self.assertEqual((base / config["metadata_dir"]).resolve(), ROOT / "metadata")
             for key in ("sg_order", "sg_window"):
                 self.assertEqual(config[key], manifest["protocol"][key])
 

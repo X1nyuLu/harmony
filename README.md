@@ -10,15 +10,15 @@
 
 ## Run the ethanol example
 
-Install the [scientific environment](documentation/INSTALLATION.md) and put the HARMONY forward model checkout alongside this repository. The model checkout includes seven Safetensors files, three metadata files and the held-out HarmoSpec test split. No training dataset, API key or inverse model is needed for prediction.
+Install the [scientific environment](documentation/INSTALLATION.md) and place the Hugging Face model checkout alongside this GitHub repository. GitHub supplies the code, [metadata](metadata/) and [HarmoSpec test split](test/README.md) through ordinary Git. Hugging Face supplies the seven Safetensors weights. No training dataset, API key or inverse model is needed for prediction.
 
 ```text
 parent/
-├── harmony/                 # this source checkout
-└── harmony-hf/              # companion model checkout
-    ├── checkpoints/
-    ├── metadata/
-    └── test/                # only needed for the forward benchmark
+├── harmony/                 # GitHub
+│   ├── metadata/            # schema, vocabulary and training statistics
+│   └── test/                # fixed forward benchmark
+└── harmony-hf/              # Hugging Face
+    └── checkpoints/         # seven model weights
 ```
 
 From `harmony/`, run these commands with the environment active.
@@ -31,7 +31,7 @@ python -m scripts.harmospec.predict_smiles \
 python examples/check_ethanol.py
 ```
 
-Use `--device cuda:0` on a compatible GPU. Set `HARMONY_MODEL_DIR` to the model checkout's absolute path if it lives elsewhere. The [model guide](documentation/DATA_AND_MODELS.md) also covers downloading from the Hub by repository ID and checking a Git LFS checkout.
+Use `--device cuda:0` on a compatible GPU. If your weights live elsewhere, set `HARMONY_MODEL_DIR` to the directory containing `checkpoints/`. The [model guide](documentation/DATA_AND_MODELS.md) covers Hub downloads and Git LFS verification.
 
 Open `results/smiles_predictions/ethanol/` to inspect the output.
 
@@ -59,7 +59,7 @@ With the two checkouts above and the scientific environment activated, run
 python -m scripts.evaluation.harmospec_test
 ```
 
-The CPU evaluation checks the [test files](documentation/DATA_AND_MODELS.md#fixed-harmospec-test-split) and epoch-99 model, then recomputes both means from precomputed harmonic spectra. It writes two per-record tables and `summary.json` to `results/harmospec-test/`. Use `--output` with a new directory to repeat. No training data are needed. The benchmark covers Stage B accuracy only. It does not time the first stage or run inverse or peptide experiments.
+This offline CPU command checks the epoch-99 HarmoNet weight and the local [test files and metadata](documentation/DATA_AND_MODELS.md#fixed-harmospec-test-split). It evaluates Stage B on precomputed harmonic inputs and writes two per-record tables and `summary.json` to `results/harmospec-test/`. Use `--output` with a new directory to repeat. The benchmark excludes Stage A timing, inverse inference and peptide adaptation.
 
 The HARMONY manuscript reports the following results on the scaffold-disjoint HarmoSpec test split of 1,921 molecules. Each spectrum contributes one cosine score over its valid measured region after separate normalization. The two modalities have different record counts.
 
@@ -83,7 +83,7 @@ python main.py --train --launch base \
   --batch-size 128 --lr 5e-4 --seed 624 --device cuda:0
 ```
 
-For Stage B training and the lower-level evaluation CLI, prepare the corresponding LMDB splits and metadata with the direct-force workflow. For test-only use, the command above reads the HF files directly.
+For Stage B training and the lower-level evaluation CLI, prepare the corresponding LMDB splits and metadata with the direct-force workflow. To run only the evaluation command below, [export the bundled test split](documentation/DATA_AND_MODELS.md#fixed-harmospec-test-split) first.
 
 ```bash
 python main.py --train --launch regression \
@@ -106,4 +106,4 @@ Xinyu Lu, Bowen Li, Yi Rong, Qingling Zhou, Xingbo Tang, Menghan Li, Yuqiang Li,
 
 ## License
 
-The [MIT license](LICENSE) covers original HARMONY code. [NOTICE](NOTICE) and [third-party texts](licenses/) describe upstream components. The code license grants no rights to separately supplied datasets or weights.
+The [MIT license](LICENSE) covers original HARMONY code. [NOTICE](NOTICE) and [third-party texts](licenses/) describe upstream components. Separate terms apply to the weights, metadata and experimental spectra. Review the [data notice](DATA_NOTICE.md) before sharing this repository or its contents.
